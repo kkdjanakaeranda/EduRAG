@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ask | EduRAG+</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="index.html">EduRAG+</a>
+        <nav>
+            <a href="upload.html">Upload</a>
+            <a class="active" href="ask.html">Ask</a>
+            <a href="analytics.html">Analytics</a>
+        </nav>
+    </header>
+
+    <main class="shell">
+        <section class="panel">
+            <h1>Ask From Lecture Notes</h1>
+            <form id="askForm">
+                <label for="documentId">Document ID</label>
+                <input id="documentId" name="documentId" type="number" min="1" placeholder="Optional: leave empty to search all notes">
+
+                <label for="answerMode">Answer mode</label>
+                <select id="answerMode" name="answerMode">
+                    <option value="definition">Definition</option>
+                    <option value="short_note" selected>Short note</option>
+                    <option value="essay">Essay</option>
+                    <option value="2_marks">2 marks</option>
+                    <option value="5_marks">5 marks</option>
+                    <option value="10_marks">10 marks</option>
+                </select>
+
+                <label for="questionText">Question</label>
+                <textarea id="questionText" name="questionText" rows="6" required placeholder="Example: Define data normalization and explain its importance."></textarea>
+
+                <button class="button primary" type="submit">Generate Answer</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Answer</h2>
+            <div id="answerResult" class="answer-box muted">Your answer will appear here.</div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload PDF | EduRAG+</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="index.html">EduRAG+</a>
+        <nav>
+            <a class="active" href="upload.html">Upload</a>
+            <a href="ask.html">Ask</a>
+            <a href="analytics.html">Analytics</a>
+        </nav>
+    </header>
+
+    <main class="shell narrow">
+        <section class="panel">
+            <h1>Upload Lecture PDF</h1>
+            <form id="uploadForm">
+                <label for="subjectName">Subject name</label>
+                <input id="subjectName" name="subjectName" type="text" value="General">
+
+                <label for="pdfFile">PDF file</label>
+                <input id="pdfFile" name="pdfFile" type="file" accept="application/pdf" required>
+
+                <button class="button primary" type="submit">Upload and Index</button>
+            </form>
+            <div id="uploadResult" class="result"></div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
