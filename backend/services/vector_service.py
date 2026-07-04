@@ -29,7 +29,12 @@ def get_pinecone_index():
         raise RuntimeError("PINECONE_API_KEY is missing in .env")
 
     pc = Pinecone(api_key=api_key)
-    existing_indexes = [index["name"] for index in pc.list_indexes()]
+    existing_indexes = []
+    for index in pc.list_indexes():
+        if hasattr(index, "name"):
+            existing_indexes.append(index.name)
+        else:
+            existing_indexes.append(index.get("name"))
 
     if index_name not in existing_indexes:
         pc.create_index(
@@ -90,9 +95,14 @@ def search_chunks(question: str, document_id: int | None = None, top_k: int = 5)
         filter=pinecone_filter,
     )
 
+    raw_matches = getattr(results, "matches", None) or results.get("matches", [])
+
     matches = []
-    for match in results.get("matches", []):
-        metadata = match.get("metadata", {})
+    for match in raw_matches:
+        metadata = getattr(match, "metadata", None) or match.get("metadata", {})
+        score = getattr(match, "score", None)
+        if score is None:
+            score = match.get("score", 0)
         matches.append(
             {
                 "chunk_id": metadata.get("chunk_id"),
@@ -100,7 +110,7 @@ def search_chunks(question: str, document_id: int | None = None, top_k: int = 5)
                 "chunk_index": metadata.get("chunk_index"),
                 "text": metadata.get("text", ""),
                 "filename": metadata.get("filename"),
-                "score": float(match.get("score", 0)),
+                "score": float(score),
             }
         )
     return matches

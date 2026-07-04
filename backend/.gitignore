@@ -69,8 +69,8 @@ desktop.ini
 # Uploads (Optional)
 # Keep folder but ignore uploaded files
 # =====================================
-backend/uploads/*
-!backend/uploads/.gitkeep
+uploads/*
+!uploads/.gitkeep
 
 # =====================================
 # Vector Store Cache (if local)
