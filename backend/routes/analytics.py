@@ -37,19 +37,25 @@ def recent_questions(limit: int = 10):
 
 
 @router.get("/low-confidence")
-def low_confidence_answers(threshold: float = 0.5, limit: int = 10):
-    try:
-        return fetch_all(
-            """
-            SELECT a.id AS answer_id, q.question_text, a.answer_text, a.answer_mode,
-                   a.confidence_score, a.created_at
-            FROM answers a
-            JOIN questions q ON q.id = a.question_id
-            WHERE a.confidence_score < %s
-            ORDER BY a.confidence_score ASC, a.created_at DESC
-            LIMIT %s
-            """,
-            (threshold, limit),
-        )
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+def low_confidence():
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT 
+            q.question_text,
+            a.answer_text,
+            a.confidence_score
+        FROM answers a
+        JOIN questions q ON a.question_id = q.question_id
+        WHERE a.confidence_score < 0.5
+        ORDER BY a.confidence_score ASC
+        LIMIT 10
+    """)
+
+    result = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return result
