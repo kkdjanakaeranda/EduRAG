@@ -1,7 +1,9 @@
 from fastapi import APIRouter, HTTPException
+import mysql.connector
 from pydantic import BaseModel, Field
 
 from database import get_connection
+from error_handlers import log_and_raise
 from services.confidence_service import calculate_confidence
 from services.rag_service import generate_answer
 from services.vector_service import search_chunks
@@ -17,22 +19,54 @@ class AskRequest(BaseModel):
     document_id: int | None = None
 
 
+def document_exists(document_id: int) -> bool:
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT document_id FROM documents WHERE document_id = %s", (document_id,))
+        return cursor.fetchone() is not None
+    finally:
+        cursor.close()
+        conn.close()
+
+
 @router.post("/")
 def ask_question(request: AskRequest):
     if request.answer_mode not in ANSWER_MODES:
         raise HTTPException(
             status_code=400,
-            detail=f"answer_mode must be one of: {', '.join(sorted(ANSWER_MODES))}",
+            detail={
+                "type": "invalid_answer_mode",
+                "message": f"answer_mode must be one of: {', '.join(sorted(ANSWER_MODES))}",
+                "details": {"answer_mode": request.answer_mode},
+            },
         )
 
     try:
+        if request.document_id is not None and not document_exists(request.document_id):
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "type": "document_not_found",
+                    "message": "The requested document_id does not exist.",
+                    "details": {"document_id": request.document_id},
+                },
+            )
+
         matches = search_chunks(
             question=request.question,
             document_id=request.document_id,
             top_k=5,
         )
         if not matches:
-            raise HTTPException(status_code=404, detail="No relevant lecture content found.")
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "type": "no_relevant_content",
+                    "message": "No relevant lecture content was found.",
+                    "details": {"document_id": request.document_id},
+                },
+            )
 
         answer = generate_answer(
             question=request.question,
@@ -45,23 +79,23 @@ def ask_question(request: AskRequest):
         cursor = conn.cursor()
         try:
             cursor.execute(
-                "INSERT INTO questions (document_id, question_text) VALUES (%s, %s)",
-                (request.document_id, request.question),
+                "INSERT INTO questions (question_text, answer_mode) VALUES (%s, %s)",
+                (request.question, request.answer_mode),
             )
             question_id = cursor.lastrowid
 
             cursor.execute(
                 """
-                INSERT INTO answers (question_id, answer_text, answer_mode, confidence_score)
-                VALUES (%s, %s, %s, %s)
+                INSERT INTO answers (question_id, answer_text, confidence_score)
+                VALUES (%s, %s, %s)
                 """,
-                (question_id, answer, request.answer_mode, confidence),
+                (question_id, answer, confidence),
             )
             answer_id = cursor.lastrowid
 
             cursor.execute(
                 """
-                INSERT INTO confidence_metrics (answer_id, score, explanation)
+                INSERT INTO confidence_metrics (answer_id, confidence_score, reason)
                 VALUES (%s, %s, %s)
                 """,
                 (answer_id, confidence, "Based on Pinecone similarity scores for retrieved chunks."),
@@ -84,5 +118,17 @@ def ask_question(request: AskRequest):
         }
     except HTTPException:
         raise
+    except mysql.connector.Error as exc:
+        log_and_raise(
+            exc,
+            status_code=500,
+            error_type="database_error",
+            message="The question and answer could not be saved to the database.",
+        )
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        log_and_raise(
+            exc,
+            status_code=502,
+            error_type="answer_generation_error",
+            message="The answer could not be generated from the configured AI services.",
+        )

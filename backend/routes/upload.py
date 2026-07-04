@@ -1,4 +1,3 @@
-import os
 import uuid
 from pathlib import Path
 
@@ -6,6 +5,7 @@ import mysql.connector
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from database import get_connection
+from error_handlers import log_and_raise
 from services.pdf_service import extract_pdf_text, split_text
 from services.vector_service import upsert_chunks
 
@@ -17,12 +17,12 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def get_or_create_subject(cursor, subject_name: str) -> int:
-    cursor.execute("SELECT id FROM subjects WHERE name = %s", (subject_name,))
+    cursor.execute("SELECT subject_id FROM subjects WHERE subject_name = %s", (subject_name,))
     subject = cursor.fetchone()
     if subject:
         return subject[0]
 
-    cursor.execute("INSERT INTO subjects (name) VALUES (%s)", (subject_name,))
+    cursor.execute("INSERT INTO subjects (subject_name) VALUES (%s)", (subject_name,))
     return cursor.lastrowid
 
 
@@ -50,33 +50,27 @@ async def upload_pdf(
         conn = get_connection()
         cursor = conn.cursor()
         try:
-            subject_id = get_or_create_subject(cursor, subject_name.strip() or "General")
+            normalized_subject = subject_name.strip() or "General"
+            subject_id = get_or_create_subject(cursor, normalized_subject)
             cursor.execute(
                 """
-                INSERT INTO documents (subject_id, original_filename, stored_filename, file_path, total_chunks)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO documents (subject_id, file_name)
+                VALUES (%s, %s)
                 """,
-                (subject_id, file.filename, saved_name, str(saved_path), len(chunks)),
+                (subject_id, file.filename),
             )
             document_id = cursor.lastrowid
 
             chunk_records = []
             for index, chunk_text in enumerate(chunks):
-                cursor.execute(
-                    """
-                    INSERT INTO document_chunks (document_id, chunk_index, chunk_text)
-                    VALUES (%s, %s, %s)
-                    """,
-                    (document_id, index, chunk_text),
-                )
                 chunk_records.append(
                     {
-                        "chunk_id": cursor.lastrowid,
+                        "chunk_id": f"{document_id}-{index}",
                         "document_id": document_id,
                         "chunk_index": index,
                         "text": chunk_text,
                         "filename": file.filename,
-                        "subject": subject_name,
+                        "subject": normalized_subject,
                     }
                 )
 
@@ -96,8 +90,24 @@ async def upload_pdf(
             "chunks_created": len(chunks),
         }
     except HTTPException:
+        if saved_path.exists():
+            saved_path.unlink()
         raise
     except mysql.connector.Error as exc:
-        raise HTTPException(status_code=500, detail=f"Database error: {exc}") from exc
+        if saved_path.exists():
+            saved_path.unlink()
+        log_and_raise(
+            exc,
+            status_code=500,
+            error_type="database_error",
+            message="The uploaded PDF could not be saved to the database.",
+        )
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        if saved_path.exists():
+            saved_path.unlink()
+        log_and_raise(
+            exc,
+            status_code=502,
+            error_type="upload_processing_error",
+            message="The uploaded PDF could not be processed or indexed.",
+        )

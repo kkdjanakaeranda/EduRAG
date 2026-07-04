@@ -10,7 +10,13 @@ function showMessage(element, message, isError = false) {
 async function readApiError(response) {
     try {
         const data = await response.json();
-        return data.detail || "Something went wrong.";
+        if (typeof data.detail === "string") {
+            return data.detail;
+        }
+        if (data.detail?.message) {
+            return data.detail.message;
+        }
+        return "Something went wrong.";
     } catch {
         return "Something went wrong.";
     }

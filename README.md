@@ -4,7 +4,7 @@ EduRAG+ is a beginner-friendly MVP for an AI academic assistant. Students can up
 
 - Upload lecture PDFs
 - Save uploaded files in `backend/uploads/`
-- Store document, chunk, question, answer, and confidence data in MySQL
+- Store document, question, answer, and confidence data in MySQL
 - Extract PDF text with `pypdf`
 - Split text into chunks with LangChain text splitters
 - Generate embeddings with OpenAI or HuggingFace

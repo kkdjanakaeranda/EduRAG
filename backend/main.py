@@ -1,8 +1,12 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import get_connection
 from routes import analytics, ask, upload
+
+logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(
     title="EduRAG+ API",
@@ -40,14 +44,19 @@ def health():
 
 @app.get("/test-db")
 def test_database():
-    conn = get_connection()
-    cursor = conn.cursor()
+    conn = None
+    cursor = None
 
-    cursor.execute("SELECT DATABASE();")
-    database = cursor.fetchone()
-
-    cursor.close()
-    conn.close()
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT DATABASE();")
+        database = cursor.fetchone()
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
 
     return {
         "connected": True,

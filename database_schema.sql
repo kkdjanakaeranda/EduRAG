@@ -2,54 +2,59 @@ CREATE DATABASE IF NOT EXISTS edurag_plus;
 USE edurag_plus;
 
 CREATE TABLE IF NOT EXISTS subjects (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(150) NOT NULL UNIQUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    subject_id INT NOT NULL AUTO_INCREMENT,
+    subject_name VARCHAR(100) NOT NULL,
+    PRIMARY KEY (subject_id)
+);
+
+CREATE TABLE IF NOT EXISTS topics (
+    topic_id INT NOT NULL AUTO_INCREMENT,
+    subject_id INT DEFAULT NULL,
+    topic_name VARCHAR(150) DEFAULT NULL,
+    PRIMARY KEY (topic_id),
+    KEY subject_id (subject_id),
+    CONSTRAINT topics_ibfk_1
+        FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
 );
 
 CREATE TABLE IF NOT EXISTS documents (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    subject_id INT NULL,
-    original_filename VARCHAR(255) NOT NULL,
-    stored_filename VARCHAR(255) NOT NULL,
-    file_path VARCHAR(500) NOT NULL,
-    total_chunks INT DEFAULT 0,
-    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE SET NULL
-);
-
-CREATE TABLE IF NOT EXISTS document_chunks (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    document_id INT NOT NULL,
-    chunk_index INT NOT NULL,
-    chunk_text LONGTEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE
+    document_id INT NOT NULL AUTO_INCREMENT,
+    subject_id INT DEFAULT NULL,
+    file_name VARCHAR(255) DEFAULT NULL,
+    uploaded_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (document_id),
+    KEY subject_id (subject_id),
+    CONSTRAINT documents_ibfk_1
+        FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
 );
 
 CREATE TABLE IF NOT EXISTS questions (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    document_id INT NULL,
+    question_id INT NOT NULL AUTO_INCREMENT,
     question_text TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE SET NULL
+    answer_mode VARCHAR(50) DEFAULT NULL,
+    asked_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (question_id)
 );
 
 CREATE TABLE IF NOT EXISTS answers (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    question_id INT NOT NULL,
-    answer_text LONGTEXT NOT NULL,
-    answer_mode VARCHAR(50) NOT NULL,
-    confidence_score DECIMAL(4,2) NOT NULL DEFAULT 0.00,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+    answer_id INT NOT NULL AUTO_INCREMENT,
+    question_id INT DEFAULT NULL,
+    answer_text TEXT,
+    confidence_score FLOAT DEFAULT NULL,
+    PRIMARY KEY (answer_id),
+    KEY question_id (question_id),
+    CONSTRAINT answers_ibfk_1
+        FOREIGN KEY (question_id) REFERENCES questions(question_id)
 );
 
 CREATE TABLE IF NOT EXISTS confidence_metrics (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    answer_id INT NOT NULL,
-    score DECIMAL(4,2) NOT NULL DEFAULT 0.00,
-    explanation VARCHAR(255),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (answer_id) REFERENCES answers(id) ON DELETE CASCADE
+    metric_id INT NOT NULL AUTO_INCREMENT,
+    answer_id INT DEFAULT NULL,
+    confidence_score FLOAT DEFAULT NULL,
+    reason TEXT,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (metric_id),
+    KEY answer_id (answer_id),
+    CONSTRAINT confidence_metrics_ibfk_1
+        FOREIGN KEY (answer_id) REFERENCES answers(answer_id)
 );

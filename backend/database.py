@@ -6,16 +6,13 @@ load_dotenv()
 
 def get_connection():
     """Create a new MySQL connection for one request or service action."""
-    try:
-        return mysql.connector.connect(
-            host=os.getenv("DB_HOST", "localhost"),
-            port=int(os.getenv("DB_PORT", "3306")),
-            user=os.getenv("DB_USER", "root"),
-            password=os.getenv("DB_PASSWORD", ""),
-            database=os.getenv("DB_NAME", "edurag_plus"),
-        )
-    except mysql.connector.Error as exc:
-        raise RuntimeError(f"Database connection failed: {exc}") from exc
+    return mysql.connector.connect(
+        host=os.getenv("DB_HOST", "localhost"),
+        port=int(os.getenv("DB_PORT", "3306")),
+        user=os.getenv("DB_USER", "root"),
+        password=os.getenv("DB_PASSWORD", ""),
+        database=os.getenv("DB_NAME", "edurag_plus"),
+    )
 
 
 def fetch_one(query, params=None):
