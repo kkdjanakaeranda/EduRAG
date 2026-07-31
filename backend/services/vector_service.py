@@ -79,7 +79,12 @@ def upsert_chunks(chunks: list[dict]) -> None:
     index.upsert(vectors=records)
 
 
-def search_chunks(question: str, document_id: int | None = None, top_k: int = 5) -> list[dict]:
+def search_chunks(
+    question: str,
+    document_id: int | None = None,
+    document_ids: list[int] | None = None,
+    top_k: int = 5,
+) -> list[dict]:
     embeddings = get_embedding_provider()
     index = get_pinecone_index()
     query_vector = embeddings.embed_query(question)
@@ -87,6 +92,13 @@ def search_chunks(question: str, document_id: int | None = None, top_k: int = 5)
     pinecone_filter = None
     if document_id is not None:
         pinecone_filter = {"document_id": {"$eq": document_id}}
+    elif document_ids is not None:
+        if len(document_ids) == 1:
+            pinecone_filter = {"document_id": {"$eq": document_ids[0]}}
+        elif len(document_ids) > 1:
+            pinecone_filter = {"document_id": {"$in": document_ids}}
+        else:
+            pinecone_filter = {"document_id": {"$eq": -1}}
 
     results = index.query(
         vector=query_vector,

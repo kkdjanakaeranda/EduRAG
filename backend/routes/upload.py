@@ -30,6 +30,7 @@ def get_or_create_subject(cursor, subject_name: str) -> int:
 async def upload_pdf(
     file: UploadFile = File(...),
     subject_name: str = Form("General"),
+    session_id: int | None = Form(None),
 ):
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are allowed.")
@@ -54,10 +55,10 @@ async def upload_pdf(
             subject_id = get_or_create_subject(cursor, normalized_subject)
             cursor.execute(
                 """
-                INSERT INTO documents (subject_id, file_name)
-                VALUES (%s, %s)
+                INSERT INTO documents (subject_id, session_id, file_name)
+                VALUES (%s, %s, %s)
                 """,
-                (subject_id, file.filename),
+                (subject_id, session_id, file.filename),
             )
             document_id = cursor.lastrowid
 

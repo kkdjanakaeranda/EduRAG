@@ -17,6 +17,7 @@ class AskRequest(BaseModel):
     question: str = Field(..., min_length=3)
     answer_mode: str = Field("short_note")
     document_id: int | None = None
+    session_id: int | None = None
 
 
 def document_exists(document_id: int) -> bool:
@@ -53,9 +54,35 @@ def ask_question(request: AskRequest):
                 },
             )
 
+        document_ids = None
+        if request.document_id is None and request.session_id is not None:
+            conn = get_connection()
+            cursor = conn.cursor()
+            try:
+                cursor.execute(
+                    "SELECT document_id FROM documents WHERE session_id = %s",
+                    (request.session_id,),
+                )
+                rows = cursor.fetchall()
+                document_ids = [row[0] for row in rows]
+            finally:
+                cursor.close()
+                conn.close()
+
+            if not document_ids:
+                raise HTTPException(
+                    status_code=400,
+                    detail={
+                        "type": "no_documents_in_session",
+                        "message": "No documents have been uploaded to this session yet.",
+                        "details": {"session_id": request.session_id},
+                    },
+                )
+
         matches = search_chunks(
             question=request.question,
             document_id=request.document_id,
+            document_ids=document_ids,
             top_k=5,
         )
         if not matches:
@@ -64,7 +91,10 @@ def ask_question(request: AskRequest):
                 detail={
                     "type": "no_relevant_content",
                     "message": "No relevant lecture content was found.",
-                    "details": {"document_id": request.document_id},
+                    "details": {
+                        "document_id": request.document_id,
+                        "session_id": request.session_id,
+                    },
                 },
             )
 
@@ -79,8 +109,8 @@ def ask_question(request: AskRequest):
         cursor = conn.cursor()
         try:
             cursor.execute(
-                "INSERT INTO questions (question_text, answer_mode) VALUES (%s, %s)",
-                (request.question, request.answer_mode),
+                "INSERT INTO questions (session_id, question_text, answer_mode) VALUES (%s, %s, %s)",
+                (request.session_id, request.question, request.answer_mode),
             )
             question_id = cursor.lastrowid
 
