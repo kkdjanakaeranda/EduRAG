@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import get_connection
-from routes import analytics, ask, upload
+from routes import analytics, ask, upload, sessions
 
 logging.basicConfig(level=logging.INFO)
 
@@ -25,6 +25,7 @@ app.add_middleware(
 app.include_router(upload.router)
 app.include_router(ask.router)
 app.include_router(analytics.router)
+app.include_router(sessions.router)
 
 
 @app.get("/")
