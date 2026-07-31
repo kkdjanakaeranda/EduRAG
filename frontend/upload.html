@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload PDF | EduRAG+</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,15 +22,22 @@
         <section class="panel">
             <h1>Upload Lecture PDF</h1>
             <form id="uploadForm">
-                <label for="subjectName">Subject name</label>
-                <input id="subjectName" name="subjectName" type="text" value="General">
+                <div class="form-group">
+                    <label for="subjectName">Subject name</label>
+                    <input id="subjectName" name="subjectName" type="text" value="General" placeholder="e.g. Computer Networks">
+                </div>
 
-                <label for="pdfFile">PDF file</label>
-                <input id="pdfFile" name="pdfFile" type="file" accept="application/pdf" required>
+                <div class="form-group">
+                    <label for="pdfFile">PDF file</label>
+                    <input id="pdfFile" name="pdfFile" type="file" accept="application/pdf" required>
+                </div>
 
-                <button class="button primary" type="submit">Upload and Index</button>
+                <button class="button primary" type="submit">
+                    <span>Upload & Index Document</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </button>
             </form>
-            <div id="uploadResult" class="result"></div>
+            <div id="uploadResult" class="result muted">No upload in progress.</div>
         </section>
     </main>
 

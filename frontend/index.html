@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduRAG+ | Academic Assistant</title>
+    <title>EduRAG+ | AI Academic Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,13 +22,19 @@
         <section class="hero">
             <div>
                 <p class="eyebrow">Intelligent Lecture Notes & Exam Preparation</p>
-                <h1>Study from your own lecture PDFs.</h1>
+                <h1>Study smarter from your own lecture PDFs.</h1>
                 <p class="lead">
-                    Upload lecture notes, ask exam-focused questions, and get answers grounded in the uploaded content.
+                    Upload lecture notes, generate customized exam answers, and get precise results grounded directly in your syllabus.
                 </p>
                 <div class="actions">
-                    <a class="button primary" href="upload.html">Upload PDF</a>
-                    <a class="button secondary" href="ask.html">Ask a Question</a>
+                    <a class="button primary" href="upload.html">
+                        <span>Upload PDF</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </a>
+                    <a class="button secondary" href="ask.html">
+                        <span>Ask a Question</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </a>
                 </div>
             </div>
         </section>
@@ -34,15 +42,15 @@
         <section class="grid">
             <article class="card">
                 <h2>Upload Notes</h2>
-                <p>Save lecture PDFs, extract text, split it into chunks, and index it in Pinecone.</p>
+                <p>Process your lecture PDFs instantly. Text is extracted, chunked logically, and indexed securely for RAG retrieval.</p>
             </article>
             <article class="card">
-                <h2>Exam Answers</h2>
-                <p>Choose definition, short note, essay, or mark-based answer formats.</p>
+                <h2>Exam-Focused Answers</h2>
+                <p>Generate precise answers customized for definition, short note, essay, 2-mark, 5-mark, or 10-mark formats.</p>
             </article>
             <article class="card">
-                <h2>Track Progress</h2>
-                <p>Review recent questions and low-confidence answers from the analytics page.</p>
+                <h2>AI Performance Metrics</h2>
+                <p>Review response accuracy and inspect instances where the AI generated answers with lower confidence scores.</p>
             </article>
         </section>
     </main>

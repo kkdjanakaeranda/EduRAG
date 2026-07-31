@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Analytics | EduRAG+</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,24 +21,26 @@
     <main class="shell">
         <section class="stats">
             <article class="stat">
-                <span>Total documents</span>
+                <span>Total Documents Uploaded</span>
                 <strong id="totalDocuments">0</strong>
             </article>
             <article class="stat">
-                <span>Total questions</span>
+                <span>Total Questions Asked</span>
                 <strong id="totalQuestions">0</strong>
             </article>
         </section>
 
-        <section class="panel">
-            <h1>Recent Questions</h1>
-            <div id="recentQuestions" class="list"></div>
-        </section>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px; margin-top: 30px;">
+            <section class="panel" style="margin-bottom: 0;">
+                <h1>Recent Questions</h1>
+                <div id="recentQuestions" class="list">Loading recent queries...</div>
+            </section>
 
-        <section class="panel">
-            <h2>Low Confidence Answers</h2>
-            <div id="lowConfidence" class="list"></div>
-        </section>
+            <section class="panel" style="margin-bottom: 0;">
+                <h2>Low Confidence Answers</h2>
+                <div id="lowConfidence" class="list">Checking metrics...</div>
+            </section>
+        </div>
     </main>
 
     <script src="script.js"></script>
