@@ -23,6 +23,14 @@
             <h1>Upload Lecture PDF</h1>
             <form id="uploadForm">
                 <div class="form-group">
+                    <label for="uploadSessionSelect">Associate with Session</label>
+                    <select id="uploadSessionSelect" name="session_id">
+                        <option value="">Global (No Session)</option>
+                        <!-- Dynamically populated options -->
+                    </select>
+                </div>
+
+                <div class="form-group">
                     <label for="subjectName">Subject name</label>
                     <input id="subjectName" name="subjectName" type="text" value="General" placeholder="e.g. Computer Networks">
                 </div>

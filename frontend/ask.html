@@ -18,14 +18,36 @@
         </nav>
     </header>
 
-    <main class="shell">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
-            <section class="panel" style="margin-bottom: 0;">
+    <main class="shell" style="max-width: 1360px; width: 95vw;">
+        <div style="display: grid; grid-template-columns: 280px 1fr 1fr; gap: 24px; align-items: start;">
+            <!-- Left: Sessions Sidebar -->
+            <section class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 20px;">
+                <h2 style="font-size: 1.2rem; margin-bottom: 0;">Learning Sessions</h2>
+                
+                <form id="createSessionForm" style="gap: 8px;">
+                    <input id="newSessionName" type="text" required placeholder="New session name..." style="padding: 10px;">
+                    <button class="button primary" type="submit" style="min-height: 38px; padding: 0; font-size: 0.85rem; width: 100%;">
+                        <span>Create Session</span>
+                    </button>
+                </form>
+
+                <div id="sessionList" class="list" style="gap: 8px; max-height: 380px; overflow-y: auto; padding-right: 4px;">
+                    <p class="muted" style="font-size: 0.85rem;">Loading sessions...</p>
+                </div>
+            </section>
+
+            <!-- Center: Ask Form -->
+            <section class="panel" style="margin-bottom: 0; min-height: 520px;">
                 <h1>Ask From Notes</h1>
                 <form id="askForm">
                     <div class="form-group">
+                        <label>Active Session</label>
+                        <div id="activeSessionIndicator" style="font-weight: 700; color: var(--accent); padding: 12px; background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 8px;">No active session selected</div>
+                    </div>
+
+                    <div class="form-group">
                         <label for="documentId">Document ID (Optional)</label>
-                        <input id="documentId" name="documentId" type="number" min="1" placeholder="Leave empty to search all notes">
+                        <input id="documentId" name="documentId" type="number" min="1" placeholder="Leave empty to search session notes">
                     </div>
 
                     <div class="form-group">
@@ -42,7 +64,7 @@
 
                     <div class="form-group">
                         <label for="questionText">Question</label>
-                        <textarea id="questionText" name="questionText" rows="6" required placeholder="e.g. Explain data normalization in database management systems."></textarea>
+                        <textarea id="questionText" name="questionText" rows="5" required placeholder="e.g. Explain data normalization in database management systems."></textarea>
                     </div>
 
                     <button class="button primary" type="submit">
@@ -52,9 +74,15 @@
                 </form>
             </section>
 
-            <section class="panel" style="margin-bottom: 0; display: flex; flex-direction: column;">
-                <h2>Grounded AI Answer</h2>
-                <div id="answerResult" class="answer-box muted" style="flex-grow: 1; margin-top: 0; overflow-y: auto;">Your answer will appear here once generated.</div>
+            <!-- Right: Answer & History -->
+            <section class="panel" style="margin-bottom: 0; display: flex; flex-direction: column; min-height: 520px; max-height: 600px;">
+                <h2>Session Conversation</h2>
+                <div id="answerResult" class="answer-box muted" style="margin-top: 0; margin-bottom: 16px; max-height: 220px; overflow-y: auto;">Your answer will appear here once generated.</div>
+                
+                <h3 style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Session History</h3>
+                <div id="sessionHistoryList" class="list" style="flex-grow: 1; overflow-y: auto; gap: 10px; padding-right: 4px;">
+                    <p class="muted" style="font-size: 0.85rem;">Select a session or ask a question to display history.</p>
+                </div>
             </section>
         </div>
     </main>
