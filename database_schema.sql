@@ -17,23 +17,38 @@ CREATE TABLE IF NOT EXISTS topics (
         FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
 );
 
+CREATE TABLE IF NOT EXISTS sessions (
+    session_id INT NOT NULL AUTO_INCREMENT,
+    session_name VARCHAR(150) NOT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (session_id)
+);
+
 CREATE TABLE IF NOT EXISTS documents (
     document_id INT NOT NULL AUTO_INCREMENT,
     subject_id INT DEFAULT NULL,
+    session_id INT DEFAULT NULL,
     file_name VARCHAR(255) DEFAULT NULL,
     uploaded_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (document_id),
     KEY subject_id (subject_id),
+    KEY session_id (session_id),
     CONSTRAINT documents_ibfk_1
-        FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
+        FOREIGN KEY (subject_id) REFERENCES subjects(subject_id),
+    CONSTRAINT fk_documents_session
+        FOREIGN KEY (session_id) REFERENCES sessions(session_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS questions (
     question_id INT NOT NULL AUTO_INCREMENT,
+    session_id INT DEFAULT NULL,
     question_text TEXT NOT NULL,
     answer_mode VARCHAR(50) DEFAULT NULL,
     asked_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (question_id)
+    PRIMARY KEY (question_id),
+    KEY session_id (session_id),
+    CONSTRAINT fk_questions_session
+        FOREIGN KEY (session_id) REFERENCES sessions(session_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS answers (
