@@ -6,7 +6,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from database import get_connection
 from error_handlers import log_and_raise
-from services.pdf_service import extract_pdf_text, split_text
+from services.pdf_service import extract_text_from_file, split_text
 from services.vector_service import upsert_chunks
 
 router = APIRouter(prefix="/upload", tags=["Upload"])
@@ -32,8 +32,13 @@ async def upload_pdf(
     subject_name: str = Form("General"),
     session_id: int | None = Form(None),
 ):
-    if not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files are allowed.")
+    allowed_extensions = {".pdf", ".txt", ".md", ".docx"}
+    file_ext = Path(file.filename).suffix.lower()
+    if file_ext not in allowed_extensions:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file type. Allowed formats: {', '.join(allowed_extensions)}"
+        )
 
     safe_name = Path(file.filename).name.replace(" ", "_")
     saved_name = f"{uuid.uuid4().hex}_{safe_name}"
@@ -43,7 +48,7 @@ async def upload_pdf(
         content = await file.read()
         saved_path.write_bytes(content)
 
-        text = extract_pdf_text(saved_path)
+        text = extract_text_from_file(saved_path)
         chunks = split_text(text)
         if not chunks:
             raise HTTPException(status_code=400, detail="No readable text found in this PDF.")

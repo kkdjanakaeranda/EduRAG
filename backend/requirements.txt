@@ -12,3 +12,5 @@ langchain-huggingface
 pinecone
 openai
 sentence-transformers
+python-docx
+
