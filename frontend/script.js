@@ -196,14 +196,11 @@ async function loadHistoryAndSources(sessionId) {
 
 if (newChatBtn) {
     newChatBtn.addEventListener("click", async () => {
-        const name = prompt("Enter conversation topic name:", "Study Session");
-        if (!name) return;
-        
         try {
             const response = await fetch(`${API_BASE}/sessions/`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ session_name: name.trim() })
+                body: JSON.stringify({ session_name: "New Chat" })
             });
             if (!response.ok) throw new Error("Could not create conversation.");
             const data = await response.json();
@@ -231,8 +228,10 @@ if (pdfAttachment) {
         const file = pdfAttachment.files[0];
         if (!file) return;
         
-        if (!file.name.toLowerCase().endsWith(".pdf")) {
-            alert("Only PDF documents can be processed.");
+        const allowedExtensions = [".pdf", ".txt", ".md", ".docx"];
+        const extension = "." + file.name.split(".").pop().toLowerCase();
+        if (!allowedExtensions.includes(extension)) {
+            alert(`Unsupported file format. Allowed formats: ${allowedExtensions.join(", ")}`);
             pdfAttachment.value = "";
             return;
         }
@@ -335,6 +334,18 @@ async function sendMessage() {
              </div>
              ${sourcesHtml}`
         );
+
+        if (data.session_name) {
+            const sourcesSubTitle = document.getElementById("sourcesSubTitle");
+            const sourcesText = sourcesSubTitle ? sourcesSubTitle.textContent : "";
+            chatTitle.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div>${data.session_name}</div>
+                    <div id="sourcesSubTitle" style="font-size: 0.8rem; font-weight: 500; color: var(--accent);">${sourcesText}</div>
+                </div>
+            `;
+            loadConversations();
+        }
         
     } catch (err) {
         loader.remove();
