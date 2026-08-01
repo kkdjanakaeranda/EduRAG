@@ -12,6 +12,10 @@ class CreateSessionRequest(BaseModel):
     session_name: str = Field(..., min_length=1, max_length=150)
 
 
+class UpdateSessionRequest(BaseModel):
+    session_name: str = Field(..., min_length=1, max_length=150)
+
+
 @router.post("/")
 def create_session(request: CreateSessionRequest):
     try:
@@ -158,4 +162,38 @@ def delete_session(session_id: int):
             status_code=500,
             error_type="database_error",
             message="Could not delete the session from the database.",
+        )
+
+
+@router.patch("/{session_id}")
+def update_session(session_id: int, request: UpdateSessionRequest):
+    try:
+        session = fetch_one("SELECT session_id FROM sessions WHERE session_id = %s", (session_id,))
+        if not session:
+            raise HTTPException(status_code=404, detail="Session not found.")
+
+        conn = get_connection()
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                "UPDATE sessions SET session_name = %s WHERE session_id = %s",
+                (request.session_name.strip(), session_id),
+            )
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            cursor.close()
+            conn.close()
+
+        return {"message": "Session name updated successfully."}
+    except HTTPException:
+        raise
+    except mysql.connector.Error as exc:
+        log_and_raise(
+            exc,
+            status_code=500,
+            error_type="database_error",
+            message="Could not update the session name in the database.",
         )

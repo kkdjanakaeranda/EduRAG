@@ -107,6 +107,7 @@ def ask_question(request: AskRequest):
 
         conn = get_connection()
         cursor = conn.cursor()
+        session_name_updated = None
         try:
             cursor.execute(
                 "INSERT INTO questions (session_id, question_text, answer_mode) VALUES (%s, %s, %s)",
@@ -130,6 +131,17 @@ def ask_question(request: AskRequest):
                 """,
                 (answer_id, confidence, "Based on Pinecone similarity scores for retrieved chunks."),
             )
+            
+            # Auto-naming logic
+            if request.session_id is not None:
+                cursor.execute("SELECT session_name FROM sessions WHERE session_id = %s", (request.session_id,))
+                row = cursor.fetchone()
+                if row and row[0] == "New Chat":
+                    from services.rag_service import generate_chat_title
+                    new_title = generate_chat_title(request.question)
+                    cursor.execute("UPDATE sessions SET session_name = %s WHERE session_id = %s", (new_title, request.session_id))
+                    session_name_updated = new_title
+
             conn.commit()
         except Exception:
             conn.rollback()
@@ -145,6 +157,7 @@ def ask_question(request: AskRequest):
             "answer_mode": request.answer_mode,
             "confidence_score": confidence,
             "sources": matches,
+            "session_name": session_name_updated,
         }
     except HTTPException:
         raise

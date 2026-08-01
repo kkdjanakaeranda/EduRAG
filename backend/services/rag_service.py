@@ -55,3 +55,37 @@ Student question:
         temperature=0.2,
     )
     return response.choices[0].message.content.strip()
+
+
+def generate_chat_title(question: str) -> str:
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        words = question.strip().split()
+        return " ".join(words[:4]) + "..." if len(words) > 4 else question
+
+    client = OpenAI(api_key=api_key)
+    prompt = f"""
+    Create a very short, 2 to 4-word title for a conversation starting with this user question. 
+    Do not use quotes, punctuation, or extra words.
+    
+    Question: {question}
+    """
+    try:
+        response = client.chat.completions.create(
+            model=os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini"),
+            messages=[
+                {"role": "system", "content": "You generate short, clean chat titles based on questions."},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.3,
+            max_tokens=15
+        )
+        title = response.choices[0].message.content.strip()
+        if title.startswith('"') and title.endswith('"'):
+            title = title[1:-1]
+        if title.startswith("'") and title.endswith("'"):
+            title = title[1:-1]
+        return title
+    except Exception:
+        words = question.strip().split()
+        return " ".join(words[:4]) + "..." if len(words) > 4 else question
