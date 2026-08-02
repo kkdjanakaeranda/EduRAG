@@ -98,6 +98,7 @@ Create a new Pinecone index or let the app create one automatically. The index d
 
 ```bash
 cd backend
+venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
