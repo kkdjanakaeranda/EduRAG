@@ -12,6 +12,7 @@ const sendMsgBtn = document.getElementById("sendMsgBtn");
 const pdfAttachment = document.getElementById("pdfAttachment");
 const attachBtn = document.getElementById("attachBtn");
 const answerMode = document.getElementById("answerMode");
+const newChatBtn = document.getElementById("newChatBtn");
 
 function showMessage(element, message, isError = false) {
     if (!element) return;

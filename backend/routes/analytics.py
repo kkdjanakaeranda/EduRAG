@@ -51,7 +51,11 @@ def recent_questions(limit: int = 10):
                 q.question_id AS id,
                 q.question_text,
                 q.asked_at AS created_at,
-                NULL AS original_filename,
+                (
+                    SELECT GROUP_CONCAT(d.file_name SEPARATOR ', ')
+                    FROM documents d
+                    WHERE d.session_id = q.session_id
+                ) AS original_filename,
                 q.answer_mode,
                 a.confidence_score
             FROM questions q
