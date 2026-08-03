@@ -10,12 +10,8 @@ from services.vector_service import search_chunks
 
 router = APIRouter(prefix="/ask", tags=["Ask"])
 
-ANSWER_MODES = {"definition", "short_note", "essay", "2_marks", "5_marks", "10_marks"}
-
-
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=3)
-    answer_mode: str = Field("short_note")
     document_id: int | None = None
     session_id: int | None = None
 
@@ -33,16 +29,6 @@ def document_exists(document_id: int) -> bool:
 
 @router.post("/")
 def ask_question(request: AskRequest):
-    if request.answer_mode not in ANSWER_MODES:
-        raise HTTPException(
-            status_code=400,
-            detail={
-                "type": "invalid_answer_mode",
-                "message": f"answer_mode must be one of: {', '.join(sorted(ANSWER_MODES))}",
-                "details": {"answer_mode": request.answer_mode},
-            },
-        )
-
     try:
         if request.document_id is not None and not document_exists(request.document_id):
             raise HTTPException(
@@ -100,7 +86,6 @@ def ask_question(request: AskRequest):
 
         answer = generate_answer(
             question=request.question,
-            answer_mode=request.answer_mode,
             retrieved_chunks=matches,
         )
         confidence = calculate_confidence(matches)
@@ -110,8 +95,8 @@ def ask_question(request: AskRequest):
         session_name_updated = None
         try:
             cursor.execute(
-                "INSERT INTO questions (session_id, question_text, answer_mode) VALUES (%s, %s, %s)",
-                (request.session_id, request.question, request.answer_mode),
+                "INSERT INTO questions (session_id, question_text) VALUES (%s, %s)",
+                (request.session_id, request.question),
             )
             question_id = cursor.lastrowid
 
@@ -154,7 +139,7 @@ def ask_question(request: AskRequest):
             "question_id": question_id,
             "answer_id": answer_id,
             "answer": answer,
-            "answer_mode": request.answer_mode,
+            "answer_mode": None,
             "confidence_score": confidence,
             "sources": matches,
             "session_name": session_name_updated,
