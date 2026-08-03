@@ -11,7 +11,7 @@ const questionText = document.getElementById("questionText");
 const sendMsgBtn = document.getElementById("sendMsgBtn");
 const pdfAttachment = document.getElementById("pdfAttachment");
 const attachBtn = document.getElementById("attachBtn");
-const answerMode = document.getElementById("answerMode");
+
 const newChatBtn = document.getElementById("newChatBtn");
 
 function showMessage(element, message, isError = false) {
@@ -182,7 +182,6 @@ async function loadHistoryAndSources(sessionId) {
                     item.answer_text, 
                     "ai", 
                     `<div style="margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); display: flex; gap: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.05); padding-top: 8px;">
-                        <span>Mode: ${item.answer_mode}</span>
                         <span>Confidence: ${item.confidence_score !== null ? item.confidence_score.toFixed(2) : "n/a"}</span>
                      </div>`
                 );
@@ -286,7 +285,6 @@ async function sendMessage() {
     
     const payload = {
         question: text,
-        answer_mode: answerMode ? answerMode.value : "short_note",
         document_id: null,
         session_id: activeSessionId
     };
@@ -330,7 +328,6 @@ async function sendMessage() {
             data.answer, 
             "ai", 
             `<div style="margin-top: 12px; font-size: 0.75rem; color: var(--text-muted); display: flex; gap: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.05); padding-top: 8px;">
-                <span>Mode: ${data.answer_mode}</span>
                 <span>Confidence: ${data.confidence_score !== null ? data.confidence_score.toFixed(2) : "n/a"}</span>
              </div>
              ${sourcesHtml}`
@@ -402,7 +399,7 @@ async function loadAnalytics() {
             ? recent.map((item) => `
                 <article class="list-item">
                     <strong>${item.question_text}</strong>
-                    <p>${item.original_filename || "All documents"} | ${item.answer_mode || "No answer yet"} | confidence ${item.confidence_score ?? "n/a"}</p>
+                    <p>${item.original_filename || "All documents"} | confidence ${item.confidence_score ?? "n/a"}</p>
                 </article>
             `).join("")
             : "<p class='muted'>No questions have been asked yet.</p>";
@@ -411,7 +408,7 @@ async function loadAnalytics() {
             ? low.map((item) => `
                 <article class="list-item">
                     <strong>${item.question_text}</strong>
-                    <p>Confidence ${item.confidence_score} | ${item.answer_mode}</p>
+                    <p>Confidence ${item.confidence_score}</p>
                     <p>${item.answer_text}</p>
                 </article>
             `).join("")
